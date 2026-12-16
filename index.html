@@ -5,11 +5,11 @@
 section{width:min(410px,86vw)}h1{font:italic 1000 clamp(56px,10vw,104px)/1 Arial;letter-spacing:-.08em;margin:20px 0}b,#score{color:#acff62}p{line-height:1.8;color:#cbd1ec}label{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff30;padding:10px 0}select,button{font:inherit;color:white;background:#252d50;border:none;padding:10px;cursor:pointer}input{accent-color:#adff61}button{background:#afff63;color:#151933;width:100%;font:bold 20px Arial;padding:18px;margin-top:16px}button:hover{background:white}
 #hud{position:absolute;inset:4%;pointer-events:none;text-shadow:0 2px 4px #10152c;font-size:18px}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:26px}#stats{position:absolute;bottom:0;white-space:pre-line;line-height:1.6}#speed{position:absolute;bottom:8%;width:100%;text-align:center;font:italic 900 30px Arial}#flash{position:absolute;inset:0;pointer-events:none}
 </style>
-<div id=flash></div><div id=hud hidden><div id=score></div><div id=cross>+</div><div id=stats></div><div id=speed></div></div>
+<div id=flash></div><div id=hud hidden><div id=score></div><div id=lock hidden style="position:absolute;transform:translate(-50%,-50%);color:#afff63;font-size:32px">◇</div><div id=cross>+</div><div id=stats></div><div id=speed></div></div>
 <div id=menu><section><b>01 &nbsp; / &nbsp; SKYPORT &nbsp; + &nbsp; FREE RUN</b><h1>LOUSEN</h1>
 <p>Держи пробел и разгоняйся на прыжках. Стрейфь в воздухе, собирай серии и залетай на светящиеся трамплины.</p>
 <label>Растяг<select id=ratio><option value="0">По экрану</option><option value="1.333333">4 : 3</option><option value="1.666667">5 : 3</option><option value="1.777778">16 : 9</option></select></label>
-<label>Камера<select id=view><option>От первого лица</option><option>От третьего лица</option></select></label>
+<label>Автоаим · бластер<select id=assist><option value="18">Вкл · 18°</option><option value="8">Мягкий · 8°</option><option value="0">Выкл</option></select></label><label>Камера<select id=view><option>От первого лица</option><option>От третьего лица</option></select></label>
 <label>Клинок<select id=skin><option>Ион · танто</option><option>Плазма · коготь</option><option>Солнце · кристалл</option></select></label>
 <label>Чувствительность<input type=range min=1 max=20 value=8 id=sens></label>
 <button id=start>ИГРАТЬ ↗</button>
@@ -63,7 +63,7 @@ mesh(g,new T.ExtrudeGeometry(shape,{depth:.024,bevelSize:.009,bevelThickness:.01
 g.rotation.x=-.64;g.rotation.z=-.34}
 const p=new V(0,0,10),vel=new V,keys={},bots=[],ray=new T.Raycaster;
 let yaw=0,pitch=0,ground=true,active=false,fire=false,cd=0,dash=0,hp=100,kills=0,combo=0,timer=0,hit=0,hurt=0,time=0,best=0,audio;
-try{best=+localStorage.lousenBest||0;for(let id of ['ratio','skin','view','sens'])if(localStorage[id])$(id).value=localStorage[id]}catch{}
+try{best=+localStorage.lousenBest||0;for(let id of ['ratio','skin','view','sens','assist'])if(localStorage[id])$(id).value=localStorage[id]}catch{}
 function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);cam.aspect=+$('ratio').value||innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize();
 function sound(f,d=.08){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.35,audio.currentTime+d);g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
@@ -77,29 +77,65 @@ for(let s of [-1,1])box(b,s*.78,0,0,.13,.77,.35,pink,true);
 spawn(b)}
 bots[0].position.set(0,1.4,-4);
 function cast(origin,dir,max,targets){ray.set(origin,dir);ray.far=max;return ray.intersectObjects(targets,true)[0]}
-function attack(eye,dir){
+
+const ringGeo=new T.RingGeometry(.94,1,40),effects=[];
+function burst(pos,color,count,radius=0){
+ function add(geo,velocity,life){
+ let m=new T.Mesh(geo,new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ m.position.copy(pos);m.position.y+=.09;scene.add(m);
+ effects.push({m,velocity,life,left:life,radius});return m
+ }
+ if(radius){let m=add(ringGeo,null,.36);m.rotation.x=-Math.PI/2;m.scale.setScalar(.12)}
+ for(let i=0;i<count;i++){
+ let a=i*2.4,s=2+Math.random()*5,v=new V(Math.sin(a)*s,Math.random()*5,Math.cos(a)*s);
+ let m=add(cube,v,.22+Math.random()*.23);m.lookAt(m.position.clone().add(v));m.scale.set(.045,.045,.28)
+ }
+}
+function animateEffects(dt){
+ for(let i=effects.length-1;i>=0;i--){
+ let e=effects[i],m=e.m;e.left-=dt;
+ if(e.left<=0){scene.remove(m);m.material.dispose();effects.splice(i,1);continue}
+ let t=e.left/e.life;m.material.opacity=t;
+ if(e.velocity){m.position.addScaledVector(e.velocity,dt);e.velocity.y-=10*dt}
+ else m.scale.setScalar(.12+e.radius*(1-t*t))
+ }
+}
+function acquire(eye,dir){
+ let angle=+$('assist').value;if(blade||!angle)return null;
+ let best=Math.cos(angle*Math.PI/180),chosen=null;
+ for(let bot of bots){
+ let v=bot.position.clone().sub(cam.position),d=v.length(),score=v.normalize().dot(dir);
+ if(score<=best||cast(cam.position,v,d,solids))continue;
+ let path=bot.position.clone().sub(eye),range=path.length();
+ if(cast(eye,path.normalize(),range,solids))continue;
+ best=score;chosen=bot
+ }
+ return chosen
+}
+function attack(eye,dir,locked){
 cd=blade?.32:.135;sound(blade?310:155);
 let h=cast(cam.position,dir,100,[...solids,...bots]),end=h?h.point:cam.position.clone().addScaledVector(dir,90);
+if(locked)end=locked.position;
 let aim=end.clone().sub(eye).normalize(),target=cast(eye,aim,blade?3.6:100,[...solids,...bots]);
 let b=target?.object.parent;
 if(blade&&!bots.includes(b))b=bots.find(o=>{let v=o.position.clone().sub(eye),d=v.length();return d<3.5&&v.normalize().dot(dir)>.55&&!cast(eye,v,d,solids)});
 if(!blade){
 let a=gun.localToWorld(new V(0,0,-.48)),line=new T.Line(new T.BufferGeometry().setFromPoints([a,target?.point||end]),new T.LineBasicMaterial({color:lime}));scene.add(line);setTimeout(()=>{scene.remove(line);line.geometry.dispose();line.material.dispose()},55)}
-if(bots.includes(b)){hit=.13;b.hp-=blade?2:1;if(b.hp<=0){kills++;combo++;timer=4;hp=Math.min(100,hp+8);best=Math.max(best,combo);try{localStorage.lousenBest=best}catch{}sound(980,.16);spawn(b)}}}
+if(bots.includes(b)){hit=.13;burst(b.position,b.hp<=1||blade?pink:cyan,b.hp<=1||blade?22:6);b.hp-=blade?2:1;if(b.hp<=0){kills++;combo++;timer=4;hp=Math.min(100,hp+8);best=Math.max(best,combo);try{localStorage.lousenBest=best}catch{}sound(980,.16);spawn(b)}}}
 function step(dt){
-time+=dt;cd-=dt;dash-=dt;hit-=dt;hurt-=dt;timer-=dt;if(timer<=0)combo=0;
+animateEffects(dt);time+=dt;cd-=dt;dash-=dt;hit-=dt;hurt-=dt;timer-=dt;if(timer<=0)combo=0;
 let f=new V(-Math.sin(yaw),0,-Math.cos(yaw)),wish=new V(-f.z,0,f.x).multiplyScalar(+!!keys.KeyD-!!keys.KeyA).addScaledVector(f,+!!keys.KeyW-!!keys.KeyS).normalize();
 let pad=ground&&pads.some(a=>Math.abs(p.x-a.x)<2&&Math.abs(p.z-a.z)<2);
-if(ground&&(keys.Space||pad)){vel.y=pad?18:10;ground=false;sound(pad?790:420);if(wish.lengthSq())vel.addScaledVector(wish,1.5)}
+if(ground&&(keys.Space||pad)){burst(p,pad?lime:cyan,pad?24:12,pad?4:2);vel.y=pad?18:10;ground=false;sound(pad?790:420);if(wish.lengthSq())vel.addScaledVector(wish,1.5)}
 if(ground){vel.x*=Math.exp(-10*dt);vel.z*=Math.exp(-10*dt)}
 vel.addScaledVector(wish,Math.max(0,Math.min((ground?110:24)*dt,(ground?10:13)-vel.dot(wish))));
-if(keys.ShiftLeft&&dash<=0){vel.addScaledVector(wish.lengthSq()?wish:f,18);dash=1.25;sound(600,.2);keys.ShiftLeft=false}
+if(keys.ShiftLeft&&dash<=0){vel.addScaledVector(wish.lengthSq()?wish:f,18);burst(p.clone().add(new V(0,1,0)),cyan,24,2);dash=1.25;sound(600,.2);keys.ShiftLeft=false}
 let k=Math.max(1,Math.hypot(vel.x,vel.z)/30);vel.x/=k;vel.z/=k;
 for(let axis of ['x','z']){let old=p[axis];p[axis]=T.MathUtils.clamp(old+vel[axis]*dt,-29,29);
 if(Math.abs(p[axis])>=29)vel[axis]=0;
 if(solids.some(m=>inside(m,p,.34)&&p.y<m.scale.y-.001)){p[axis]=old;vel[axis]=0}}
 let floor=0;for(let m of solids)if(inside(m,p,.34))floor=Math.max(floor,m.scale.y);
-vel.y-=26*dt;p.y+=vel.y*dt;ground=p.y<=floor;if(ground){p.y=floor;vel.y=0}
+vel.y-=26*dt;p.y+=vel.y*dt;ground=p.y<=floor;if(ground){p.y=floor;if(vel.y<-4)burst(p,white,10,1.65);vel.y=0}
 for(let [i,b] of bots.entries()){
 let v=p.clone().sub(b.position);v.y=0;let d=v.length();v.normalize();b.lookAt(p.x,b.position.y,p.z);
 let move=v.clone().multiplyScalar(2.3+i*.15).add(new V(v.z,0,-v.x).multiplyScalar(Math.sin(time+i)*2));
@@ -110,6 +146,8 @@ if(d<1.45&&Math.abs(b.position.y-p.y-1)<1.5&&hurt<=0){hurt=.65;hp-=14;sound(78,.
 if(hp<=0){hp=100;combo=kills=0;p.set(0,0,10);vel.set(0,0,0);bots.forEach(spawn)}}}
 }
 function draw(){
+let boost=Math.max(0,(dash-1)/.25);
+cam.fov=78+boost*10+Math.min(5,Math.abs(vel.y)*.32);cam.updateProjectionMatrix();
 let third=$('view').selectedIndex===1,s=Math.hypot(vel.x,vel.z),eye=p.clone();eye.y+=1.58;
 cam.rotation.set(pitch,yaw,0,'YXZ');let dir=cam.getWorldDirection(new V);
 cam.position.copy(eye);player.position.copy(p);player.rotation.y=yaw;
@@ -121,14 +159,20 @@ let kick=Math.max(0,cd/(blade?.32:.135));
 if(player.visible){player.add(hand);hand.position.set(.46,1.24,-.72);hand.rotation.set(-kick*.5,0,0)}
 else{cam.add(hand);hand.position.set(.29,-.26+Math.sin(time*13)*Math.min(s,12)*.001,-.6+kick*.08);hand.rotation.set(kick*.2,.11,blade?Math.sin(kick*Math.PI)*1.7:0)}
 gun.visible=!blade;knives.forEach((g,i)=>g.visible=blade&&i===$('skin').selectedIndex);
-scene.updateMatrixWorld();if(fire&&cd<=0)attack(eye,dir);
+scene.updateMatrixWorld();
+let locked=acquire(eye,dir),marker=$('lock');marker.hidden=!locked;
+if(locked){
+ let q=locked.position.clone().project(cam);
+ marker.style.left=(.5+q.x/1.84)*100+'%';marker.style.top=(.5-q.y/1.84)*100+'%'
+}
+if(fire&&cd<=0)attack(eye,dir,locked);
 $('score').textContent='ФРАГИ  '+kills+'   /   СЕРИЯ ×'+combo;
 $('stats').textContent='♥ '+hp+'   '+(blade?$('skin').value:'BLASTER ∞')+'\n'+(dash<=0?'↯ РЫВОК ГОТОВ':'↯ '+dash.toFixed(1)+' с');
 $('speed').textContent=Math.round(s*3.6)+' км/ч';$('cross').textContent=hit>0?'✕':'+';
-$('flash').style.boxShadow=hurt>.4?'inset 0 0 90px #ff235899':'none'}
+$('flash').style.boxShadow=hurt>.4?'inset 0 0 90px #ff235899':boost>0?'inset 0 0 '+boost*85+'px #46faff88':'none'}
 function pause(){active=fire=false;for(let key in keys)keys[key]=false;$('menu').hidden=false;$('hud').hidden=true;$('record').textContent='Лучшая серия ×'+best}
 pause();
-$('start').onclick=()=>{try{for(let id of ['ratio','skin','view','sens'])localStorage[id]=$(id).value}catch{}resize();r.domElement.requestPointerLock();audio??=new AudioContext();audio.resume()};
+$('start').onclick=()=>{try{for(let id of ['ratio','skin','view','sens','assist'])localStorage[id]=$(id).value}catch{}resize();r.domElement.requestPointerLock();audio??=new AudioContext();audio.resume()};
 document.onpointerlockchange=()=>{if(document.pointerLockElement){active=true;$('menu').hidden=true;$('hud').hidden=false;$('start').textContent='ПРОДОЛЖИТЬ ↗'}else pause()};
 onblur=()=>{document.exitPointerLock();pause()};
 onmousemove=e=>{if(active){let m=$('sens').value*.00027;yaw-=e.movementX*m;pitch=T.MathUtils.clamp(pitch-e.movementY*m,-1.48,1.48)}};
