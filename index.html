@@ -38,13 +38,25 @@ p{color:#c9c4d9;line-height:1.6}.help{font-size:13px;font-weight:500;line-height
 #desc{margin:8px 0;font-size:13px}
 @media(max-height:800px){#menu{padding-top:3vh}h1{font-size:68px;margin:12px 0}nav{margin:10px 0}label{min-height:37px}}
 @media(max-width:850px){#menu.live{background:linear-gradient(#09091aee,transparent)}#radar{width:94px;height:94px}}
+#room{margin:8px 0 12px;padding:14px;background:#201b38;border-left:3px solid #41faff}
+#room div{display:flex;gap:8px}
+#room button,#room input{background:#39314f;padding:10px;border-radius:4px;flex:1;min-width:0}
+#room button{color:#c4ff48}#room button:hover{background:#52456a}
+#room input{cursor:text;user-select:text;font:700 15px monospace;text-transform:uppercase}
+#room p{margin:8px 0 0;font-size:13px}#room b{letter-spacing:2px}
+#start:disabled{opacity:.5;cursor:default}
 </style>
 <div id=flash></div><div id=hud hidden><div id=rush></div><div id=slash></div><div id=score></div><div id=comboBar></div><div id=radar>▲<i id=dot0></i><i id=dot1></i><i id=dot2></i><i id=dot3></i><i id=dot4></i><i id=dot5></i><i id=dot6></i><i id=dot7></i><i id=dot8></i><i id=dot9></i></div><div id=chain></div><div id=notice></div><div id=lock hidden>◇</div><div id=cross>+</div><div id=stats></div><div id=health><div id=life></div></div><div id=speed></div><div id=pace><div id=bar></div></div><div id=tip></div></div>
 <div id=menu><section>
 <div class=mono><b>///</b> &nbsp; AFTERGLOW &nbsp; / &nbsp; 03</div><h1>LOUSEN</h1>
 <nav><button id=playtab class=chosen>Играть</button><button id=settingtab>Настройки</button><button id=keytab>Управление</button></nav>
 <div id=play>
-<label>Режим<select id=mode><option value=arena>Арена</option><option value=race>Гонка по кольцам</option><option value=zen>Свободный полёт</option></select></label>
+<label>Режим<select id=mode><option value=arena>Арена</option><option value=duel>1 на 1 · Онлайн</option><option value=race>Гонка по кольцам</option><option value=zen>Свободный полёт</option></select></label>
+<div id=room hidden>
+<div id=joinRow><input id=code placeholder="Код друга" aria-label="Код комнаты" maxlength=8 autocomplete=off spellcheck=false><button id=join>Войти</button></div>
+<div id=invite hidden><button id=copy>Копировать ссылку</button><button id=leave>Выйти</button></div>
+<p role=status><b id=roomCode></b> <span id=status></span></p>
+</div>
 <label>Клинок<select id=skin><option value=0>Ион · танто</option><option value=1>Рубин · коготь</option><option value=2>Гелиос · призма</option><option value=3 selected>Мираж · бабочка</option></select></label>
 <label>Пропорции<select id=ratio><option value=0>По экрану</option><option value=1.777778>16 : 9</option><option value=1.666667>5 : 3</option><option value=1.333333>4 : 3</option><option value=1.25>5 : 4</option><option value=1>1 : 1</option><option value=0.833333>5 : 6 · ультра</option></select></label>
 <label class=slider>Растяг <b id=mult></b><input id=stretch type=range min=75 max=220 step=1 value=100></label>
@@ -64,6 +76,7 @@ p{color:#c9c4d9;line-height:1.6}.help{font-size:13px;font-weight:500;line-height
 <button id=start><span>↗</span><strong id=action>ИГРАТЬ</strong></button>
 <div class=mono id=record></div><p class=help>← → растяг　 /　 ↑ ↓ FOV　 /　 Пробел — прыжок<br>2 — нож　 /　 F — осмотр　 /　 Esc — меню</p><p id=error></p>
 </section><div id=show><small>КОЛЛЕКЦИЯ　 /　 <b id=serial></b></small><br><button id=prev>‹</button><span id=model></span><button id=next>›</button></div></div>
+<script src="vendor/peerjs.min.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE,V=T.Vector3,scene=new T.Scene,cam=new T.PerspectiveCamera(85,1,.035,280),r=new T.WebGLRenderer({antialias:true});
@@ -304,7 +317,7 @@ wallLock=dash=cd=hurt=hit=timer=inspect=slide=slideWait=swing=land=notice=0;
 p.set(0,0,10);vel.set(0,0,0);yaw=pitch=0;ground=extra=true;
 for(let b of bots){spawn(b);b.visible=b.shadow.visible=mode==='arena'}
 bots[0].position.set(0,1.4,-4);gates.forEach((g,i)=>g.visible=mode==='race'&&i===0);
-blade=mode!=='arena';equip=.36;animateEffects(2)
+blade=mode!=='arena'&&mode!=='duel';equip=.36;animateEffects(2)
 }
 function cast(origin,dir,max,targets){ray.set(origin,dir);ray.far=max;return ray.intersectObjects(targets,true)[0]}
 
@@ -348,12 +361,17 @@ function attack(eye,dir,locked){
 inspect=equip=0;strong=blade&&(alt||tap===2);side*=-1;cd=blade?(strong?.56:.29):.129;swing=cd;
 sound(blade?(strong?263:472):148,blade?.13:.078,'triangle');
 if(!blade)sound(79,.106,'sawtooth');
-let targets=mode==='arena'?[...solids,...bots]:solids;
+let targets=mode==='arena'?[...solids,...bots]:mode==='duel'?[...solids,duel.body]:solids;
 let h=cast(cam.position,dir,100,targets),end=locked?locked.position:h?h.point:cam.position.clone().addScaledVector(dir,90);
 let aim=end.clone().sub(eye).normalize(),target=cast(eye,aim,blade?(strong?4.6:3.7):100,targets);
 if(!blade){
 let a=player.visible?gun.localToWorld(new V(0,.07,-.48)):new V(.49,-.42,.92).unproject(cam);
 let line=new T.Line(new T.BufferGeometry().setFromPoints([a,target?.point||end]),new T.LineBasicMaterial({color:lime}));scene.add(line);setTimeout(()=>{scene.remove(line);line.geometry.dispose();line.material.dispose()},55)}
+if(mode==='duel'){
+ let v=duel.body.position.clone().sub(eye),d=v.length();
+ let landed=blade?d<(strong?4.6:3.7)&&v.normalize().dot(dir)>(strong?.08:.42)&&!cast(eye,v,d,solids):target?.object===duel.body;
+ duel.shoot(landed,blade?(strong?2:1):0);return
+}
 if(mode!=='arena')return;
 let victims=blade?bots.filter(o=>{let v=o.position.clone().sub(eye),d=v.length();return d<(strong?4.6:3.7)&&v.normalize().dot(dir)>(strong?.08:.42)&&!cast(eye,v,d,solids)}):bots.filter(b=>b===target?.object.parent);
 for(let b of victims){
@@ -474,7 +492,7 @@ playGhost();pose(s,full);scene.updateMatrixWorld();
 let locked=mode==='arena'?acquire(eye,dir):null,marker=$('lock');marker.hidden=!locked;
 if(locked){let q=locked.position.clone().project(cam);
 marker.style.left=(.5+q.x*.5)*100+'%';marker.style.top=(.5-q.y*.5)*100+'%'}
-if((fire||tap===1||(alt||tap===2)&&blade)&&cd<=0)attack(eye,dir,locked);tap=0;
+if((mode!=='duel'||duel.live)&&(fire||tap===1||(alt||tap===2)&&blade)&&cd<=0)attack(eye,dir,locked);tap=0;
 $('notice').style.opacity=sat(notice*5);
 $('comboBar').style.width=(mode==='arena'?180*sat(timer/5):0)+'px';
 $('radar').hidden=mode!=='arena';
@@ -484,13 +502,14 @@ dot.hidden=Math.hypot(x,z)>19;
 dot.style.background=b.heavy?'#ffb83c':'#ff426e';
 dot.style.transform='translate(-50%,-50%) translate('+((x*Math.cos(yaw)-z*Math.sin(yaw))*2.25)+'px,'+((x*Math.sin(yaw)+z*Math.cos(yaw))*2.25)+'px)'});
 $('score').textContent=mode==='arena'?'ФРАГИ  '+kills+'   /   ×'+combo:mode==='race'?'КОЛЬЦА  '+gate+' / '+gates.length+'   ·   '+clock.toFixed(2)+' с':'СВОБОДНЫЙ ПОЛЁТ';
+if(mode==='duel')duel.hud();
 let line=hops>1?'BHOP  ×'+hops:'';
 if(mode==='race'&&!finished){
 let q=gates[gate].position.clone().sub(p),diff=Math.atan2(q.x,-q.z)+yaw;
 line=(Math.abs(Math.sin(diff))<.2&&Math.cos(diff)>0?'↑':Math.sin(diff)>0?'→':'←')+'   '+Math.round(q.length())+' М'}
 $('chain').textContent=line;
-$('stats').textContent=(mode==='arena'?'♥ '+hp+'   ':'')+(dash<=0?'↯ ГОТОВ':'↯ '+dash.toFixed(1)+' с');
-$('life').style.width=(mode==='arena'?hp:100*sat(1-dash/1.25))+'%';
+$('stats').textContent=((mode==='arena'||mode==='duel')?'♥ '+hp+'   ':'')+(dash<=0?'↯ ГОТОВ':'↯ '+dash.toFixed(1)+' с');
+$('life').style.width=((mode==='arena'||mode==='duel')?hp:100*sat(1-dash/1.25))+'%';
 $('life').style.background=hp<30?'#ff3968':'#c4ff48';
 $('speed').textContent=Math.round(s*3.6)+' км/ч';$('bar').style.width=s/32*100+'%';
 $('tip').textContent=(blade?$('skin').selectedOptions[0].text:'BLASTER ∞')+'   /   F ОСМОТР';
@@ -500,8 +519,9 @@ $('flash').style.boxShadow=hurt>.4?'inset 0 0 90px #ff235899':boost>0&&full?'ins
 function refresh(){
 let i=+$('skin').value;$('model').textContent=['ION','RUBY','HELIOS','MIRAGE'][i];$('serial').textContent='0'+(i+1)+' — 04';
 $('mult').textContent=$('stretch').value+'%';$('angle').textContent=$('fov').value+'°';
-$('desc').textContent={arena:'Зажми пробел для баннихопа. Фраг в прыжке или ножом мгновенно возвращает рывок.',race:'Пройди 16 колец. Они возвращают рывок и прыжок. Голубой призрак повторяет твой лучший забег.',zen:'Пустая арена без противников и таймера. Разгоняйся на прыжках и ищи свои маршруты.'}[$('mode').value];
+$('desc').textContent={duel:'До 5 фрагов без автоаима. Создай комнату или введи код друга. Для игры оба нажмите «Готов». Esc — пауза для двоих.',arena:'Зажми пробел для баннихопа. Фраг в прыжке или ножом мгновенно возвращает рывок.',race:'Пройди 16 колец. Они возвращают рывок и прыжок. Голубой призрак повторяет твой лучший забег.',zen:'Пустая арена без противников и таймера. Разгоняйся на прыжках и ищи свои маршруты.'}[$('mode').value];
 $('action').textContent=mode===$('mode').value?'ПРОДОЛЖИТЬ':'ИГРАТЬ';
+duel.menu();
 $('record').textContent='Лучшая серия ×'+best+(lap?'     /     Круг '+lap.toFixed(2)+' с':'')
 }
 function showView(on){
@@ -524,12 +544,18 @@ function next(n){if(!active)showView(false);$('skin').value=(+$('skin').value+n+
 $('prev').onclick=()=>next(-1);$('next').onclick=()=>next(1);
 function equipWeapon(knife){blade=knife;inspect=0;equip=.36;cd=.14;swing=0;strong=false;sound(knife?840:483,.12,'triangle')}
 function pause(){
+if(active&&mode==='duel')duel.ready(false);
 showView(false);
 active=fire=alt=queued=false;tap=0;for(let key in keys)keys[key]=false;
 $('menu').hidden=false;$('hud').hidden=true;$('flash').style.boxShadow='none';refresh();resize()}
+</script>
+<script src="duel.js"></script>
+<script>
 pause();
 $('start').onclick=()=>{
 save();$('error').textContent='';
+if($('mode').value==='duel'&&!duel.connected){duel.open();return}
+if($('mode').value!=='duel')duel.close();
 try{r.domElement.requestPointerLock()?.catch(()=>document.onpointerlockerror())}catch{document.onpointerlockerror()}
 try{audio??=new AudioContext();audio.resume()}catch{}};
 document.onpointerlockerror=()=>{$('error').textContent='Браузер не захватил мышь. Открой игру в отдельной вкладке и нажми «Играть» ещё раз.'};
@@ -537,7 +563,7 @@ function begin(){
 save();
 if(mode!==$('mode').value)reset();
 else if(blade)equip=.36;
-active=true;$('menu').hidden=true;$('hud').hidden=false;
+active=true;if(mode==='duel')duel.ready(true);$('menu').hidden=true;$('hud').hidden=false;
 for(let b of bots)b.visible=b.shadow.visible=mode==='arena';
 gates.forEach((g,i)=>g.visible=mode==='race'&&i===gate);
 resize();last=performance.now()}
@@ -569,7 +595,8 @@ onkeyup=e=>keys[e.code]=false;
 let last=performance.now();
 function frame(now){
 let dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;
-if(active){while(dt>0){step(Math.min(dt,.008));dt-=.008}draw()}else showcase(now*.001);
+if(active){if(mode==='duel'){duel.tick(now,dt);if(!duel.live)dt=0}
+while(dt>0){step(Math.min(dt,.008));dt-=.008}draw()}else showcase(now*.001);
 sky.position.copy(cam.position);st.position.copy(cam.position);
 r.clear();r.render(scene,cam);r.clearDepth();r.render(overlay,vc);requestAnimationFrame(frame)}
 frame(last);
