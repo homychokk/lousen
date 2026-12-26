@@ -104,7 +104,8 @@ def relevant(row, query):
         return False
     for words in (r'аренд|прокат|rent\b', r'триал|trial|пробн|промокод|promo link',
                   r'dlc|скин|плащ|дроп|саундтрек|soundtrack|add on|helmet|cape\b',
-                  r'офлайн|оффлайн|offline',r'аккаунт с |общий аккаунт|new account|steam guard'):
+                  r'офлайн|оффлайн|offline',r'аккаунт с |общий аккаунт|new account|steam guard|общий steam|shared steam|login pass(?:word)?\b|логин (?:и )?пароль',
+                  r'игровой сервер|хостинг|server hosting|монетизаци|гайд|\bguide\b'):
         if re.search(words,title) and not re.search(words,query):
             return False
     if re.search('game pass|premium|nitro|playstation plus|chatgpt plus|netflix', query):
