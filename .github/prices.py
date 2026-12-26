@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlencode, quote
 from bs4 import BeautifulSoup
 import requests
+from stores import catalogs
 from xml.etree import ElementTree
 
 def rates():
@@ -63,6 +64,7 @@ def pl(html):
         title=next((v['value'] for v in x['name'] if v['locale']=='ru-RU'),x['name'][0]['value'])
         yield [quote(x.get('name_url') or 'product',safe='')+'/'+str(int(x['product_id'])),clean(title),math.ceil(x['price']),clean(x.get('seller_name'))]
 def collect():
+    yield from catalogs(FX)
     for k,path in GGCATS.items():
         yield k,'g','','https://ggsel.net/catalog'+path,gg
     for k,(market_id,label) in CATS.items():

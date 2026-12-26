@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - '.github/prices.py'
+      - '.github/stores.py'
       - '.github/workflows/prices.yml'
 permissions:
   contents: write
