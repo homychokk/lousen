@@ -76,6 +76,7 @@ footer{padding:36px 0 43px;font-size:14px;color:var(--sub)}summary{cursor:pointe
 </main><footer><details id="about"><summary>Как сравниваются цены</summary>
 <p>Поиск охватывает выборку открытых объявлений. На FunPay учитывается раздел игры, на GGsel — доступные карточки каталога. Plati.Market дополнительно проверяется во время поиска. Если площадка недоступна, используются сохранённые предложения. Время указано по твоим часам.</p>
 <p>Знак ≈ означает пересчёт валюты по курсу ЦБ на момент сбора. Фильтр срока учитывает только явное указание одного срока в названии. Сравнивай одинаковые сроки, регионы и номиналы. Тип определён по названию и может быть неточным. Указана стартовая цена продавца, которая может относиться к минимальному количеству, пробному периоду или одной из опций. Комиссии и окончательную сумму проверь перед покупкой.</p>
+<p>Общий каталог обновляется каждые 6 часов. Дополнительные выборки из <a style="text-decoration:underline" href="https://github.com/homychokk/lousen/actions/workflows/search.yml" target="_blank" rel="noopener noreferrer">поиска на GitHub</a> доступны в течение суток. Запустить сбор вручную могут участники с правом записи в репозиторий. Запрос и отчёт видны публично.</p>
 <div id="sources"></div></details></footer>
 <script>
 'use strict';
@@ -115,7 +116,10 @@ function pack(m,c,time,r){
 }
 function unpack(db){
  const out=[]
- for(const [m,c,t,rows] of Object.values(db))for(const r of rows){let item=pack(m,c,t,r);if(item)out.push(item)}
+ for(const [key,[m,c,t,rows]] of Object.entries(db)){
+   if(key.startsWith('live:')&&t<Date.now()/1000-86400)continue
+   for(const r of rows){let item=pack(m,c,t,r);if(item)out.push(item)}
+ }
  return out
 }
 const icon=m=>'<span class="mark '+m+'" aria-hidden="true">'+({f:'F',g:'GG',p:'P'})[m]+'</span>'
