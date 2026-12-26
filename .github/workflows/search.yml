@@ -36,7 +36,7 @@ jobs:
           fi
       - name: Search current offers
         env:
-          PRODUCT: ${{ inputs.product || 'Spotify Premium' }}
+          PRODUCT: ${{ inputs.product || 'Terraria' }}
           MONTHS: ${{ inputs.months || '0' }}
         run: |
           python -m pip install beautifulsoup4==4.13.4 requests==2.32.5

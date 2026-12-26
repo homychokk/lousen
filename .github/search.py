@@ -12,8 +12,10 @@ from urllib.parse import quote, urlencode
 from bs4 import BeautifulSoup
 import requests
 import prices
+from stores import SHOPS, catalogs
 
 SOURCES = {
+    **SHOPS,
     'f': ('FunPay', 'https://funpay.com/lots/offer?id='),
     'g': ('GGsel', 'https://ggsel.net/catalog/product/'),
     'p': ('Plati.Market', 'https://plati.market/itm/'),
@@ -27,10 +29,12 @@ ALIASES = {
     'аккаунты':'аккаунт','аккаунтов':'аккаунт','скины':'скин','фортнайт':'fortnite',
     'иксбокс':'xbox','элден':'elden','ринг':'ring',
     'киберпанк':'cyberpunk','гта5':'gta 5','cs2':'counter strike 2',
+    'террария':'terraria','раст':'rust','ведьмак':'witcher','хадес':'hades',
 }
 
 def normalize(text):
-    text = unicodedata.normalize('NFKC', text).casefold().replace('ё','е')
+    text = unicodedata.normalize('NFKC', text.replace('™','')).casefold().replace('ё','е')
+    text = re.sub(r'\bgrand theft auto v\b', 'gta 5', text)
     return ' '.join(ALIASES.get(w,w) for w in re.findall(r'[a-zа-я0-9]+',text))
 
 def duration(text):
@@ -94,6 +98,20 @@ def fun_sections(query):
 def safe(text):
     return html.escape(re.sub(r'[\x00-\x1f|*_\x60~\[\]\\#@]',' ',text))[:160]
 
+def relevant(row, query):
+    title=normalize(row[1])
+    if re.search(r'рулетк|случайн|рандом|спец лот|спецлот|для покупателя|чат ботов|накрутк|продвижен|инструкция|прослушивания|подписчики|просмотры', title):
+        return False
+    for words in (r'аренд|прокат|rent\b', r'триал|trial|пробн|промокод|promo link',
+                  r'dlc|скин|плащ|дроп|саундтрек|soundtrack|add on|helmet|cape\b',
+                  r'офлайн|оффлайн|offline',r'аккаунт с |общий аккаунт|new account|steam guard'):
+        if re.search(words,title) and not re.search(words,query):
+            return False
+    if re.search('game pass|premium|nitro|playstation plus|chatgpt plus|netflix', query):
+        if row[2]<60 or re.search(r'карта для активации|смена региона|proxy|впн|буст сервера|\bvpn\b|\d+\s*(ч\b|час)',title):
+            return False
+    return True
+
 def main():
     raw=os.environ['PRODUCT'].strip()
     query=normalize(raw)
@@ -106,6 +124,7 @@ def main():
     prices.FX['RUB']=1
     errors=[]
     jobs=[('g','Основной каталог','','https://ggsel.net/catalog',prices.gg)]
+    jobs.extend((m,k,cat,url,parse) for k,m,cat,url,parse in catalogs(prices.FX,query))
     try:
         sections=fun_sections(query)
         if not sections:errors.append('FunPay — подходящий раздел не найден')
@@ -124,7 +143,7 @@ def main():
         try:
             time.sleep(1)
             rows=list(parse(get(url)))
-            if not rows and m!='p':raise ValueError('нет доступных цен')
+            if not rows and m not in ('p','s','o'):raise ValueError('нет доступных цен')
             received.add(m)
             for row in rows:
                 key,title,price=row[:3]
@@ -140,12 +159,13 @@ def main():
     summary=['## '+safe(raw),datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
              f'[Открыть поиск на сайте]({site_url})','',
              'Только свежие ответы. Начальная цена может зависеть от региона, тарифа и количества. '
-             'Знак ≈ означает пересчёт по курсу ЦБ. Для GGsel проверяется первая страница каталога.','']
+             'Знак ≈ означает пересчёт по курсу ЦБ. GOG показывает цены США. '
+             'GGsel, SteamBuy, Zaka-Zaka и Kupikod представлены выборкой из публичных витрин.','']
     if months:summary.extend([f'Только один явно указанный срок, месяцев — {months}.',''])
     for m,(name,prefix) in SOURCES.items():
-        subset=[r for r,c in fresh[m] if not months or duration(r[1])==months]
+        subset=[r for r,c in fresh[m] if relevant(r,query) and (not months or duration(r[1])==months)]
         print(f'{name} received={m in received} matched={len(fresh[m])} filtered={len(subset)} minimum={subset[0][2] if subset else None}')
-        summary.extend([f'### {name} · {len(subset)}',''])
+        summary.extend([f'### {name} · {len(subset)} после фильтра из {len(fresh[m])}',''])
         if m not in received or not subset:
             summary.extend(['Нет совпадений в выборке.' if m in received else 'Источник недоступен для этого запроса.',''])
             continue

@@ -42,7 +42,7 @@ def steam_query(body):
 def steambuy(body):
     soup = BeautifulSoup(body, 'html.parser')
     # Some image cards have a separate text link with exactly the same path.
-    labels = {a['href']:text(a) for a in soup.select('a[href]:not(.game-item__link)')
+    labels = {a['href']:text(a) for a in soup.select('.home-tab-links a[href]')
               if text(a) and not a.select_one('img')}
     for a in soup.select('a.game-item__link[href]'):
         url = a['href']

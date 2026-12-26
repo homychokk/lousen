@@ -47,6 +47,20 @@ footer{padding:36px 0 43px;font-size:14px;color:var(--sub)}summary{cursor:pointe
 .stats{gap:7px}.stats button{flex-direction:column;align-items:flex-start;gap:6px;padding:11px 9px;border-radius:12px;min-width:0}.stats strong{font-size:14px}.stats b{font-size:17px;white-space:normal}.stats small{font-size:12px;white-space:normal}.stats .mark{width:29px;height:29px;font-size:14px;border-radius:8px}
 .meta{font-size:13px}.h{margin:21px 0 10px;flex-wrap:wrap}h2{font-size:20px}#count{font-size:15px;margin-left:6px}.h select{font-size:14px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters>*{max-width:100%;min-width:0;width:100%}#reset{text-align:left;padding-left:3px}
 .row{grid-template-columns:1fr auto;gap:13px;padding:16px}.row.head{display:none}.badge{grid-column:1;grid-row:1}.title{grid-column:1/-1;grid-row:2}.price{grid-column:2;grid-row:1}.open{grid-column:1/-1}.badge small{white-space:normal}.row.head+.row{border-top:none}}
+.s{background:#276188}.b{background:#f98a2b;color:#241000}.z{background:#e44854}.k{background:#217354}.o{background:#783490}
+.groups{display:flex;flex-wrap:wrap;gap:7px 19px;border-bottom:1px solid var(--line);margin-top:24px;padding-bottom:10px}
+.groups button{font-weight:600;font-size:15px;color:#b8c0c5;position:relative;padding:4px 0}
+.groups button[aria-pressed=true],.groups button:hover{color:var(--green)}
+.groups button[aria-pressed=true]:after{content:'';position:absolute;bottom:-11px;height:2px;left:0;right:0;background:var(--green)}
+.examples button.active{border-color:#84b352;color:var(--green)}.stats:empty{display:none}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.stats button{padding:14px 16px}.stats b small{display:inline}.stats b{font-size:19px}
+.check{display:flex;align-items:center;gap:7px;font-size:14px;color:#c7cdd2;cursor:pointer}.check input{accent-color:var(--green);height:17px;width:17px}
+.filters{gap:8px}.flag{color:#ffd196;font-size:13px}.h{margin-top:16px}
+#meta{font-size:13px;line-height:1.55}.hero{padding-bottom:20px}.art{height:188px;top:3px}
+#shops{font-size:14px;color:#c3c9ce;margin-top:12px}#shops strong{color:var(--green)}
+@media(max-width:980px){.stats{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}.groups button[aria-pressed=true]:after{display:none}.groups{gap:4px 14px}}
+@media(max-width:750px){.stats{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.stats button{padding:11px;gap:8px;display:grid;grid-template-columns:29px 1fr;align-items:center}.stats button b{grid-column:1/-1}.stats button small{font-size:12px}.check{grid-column:1/-1}.groups{margin-top:15px}.groups button{font-size:14px}.examples{margin-top:10px}.filters select{font-size:14px;padding-left:9px}.hero{padding-bottom:15px}.meta{font-size:13px}}
 </style></head>
 <body>
 <header><div><a class="logo" href="./"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bef765"/><circle cx="18" cy="18" r="10" stroke="#111517" stroke-width="3"/><path d="m25 25 7 7M12 17l5 5 7-8" stroke="#111517" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Лотоскоп</a>
@@ -62,43 +76,139 @@ footer{padding:36px 0 43px;font-size:14px;color:var(--sub)}summary{cursor:pointe
 <h1>Где дешевле?</h1><p>Сравни цены на игры, подписки и цифровые товары</p>
 <form id="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
 <input type="search" id="q" aria-label="Название товара" placeholder="Название товара" maxlength="85" required><button class="go">Найти</button></form>
-<div class="examples" id="examples"></div></section>
-<div class="stats" id="stats" aria-label="Минимальные цены по площадкам"></div><p class="meta" id="meta" role="status"></p>
+<div class="groups" id="groups" aria-label="Категории товаров"></div><div class="examples" id="examples"></div></section>
+<div class="stats" id="stats" aria-label="Минимальные цены по площадкам"></div><div id="shops"></div><p class="meta" id="meta" role="status"></p>
 <div class="h"><h2>Предложения <span id="count"></span></h2>
 <select id="order" aria-label="Сортировка"><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option><option value="fresh">Сначала новые</option></select></div>
-<div class="filters"><select id="shop" aria-label="Площадка"><option value="">Все площадки</option><option value="f">FunPay</option><option value="g">GGsel</option><option value="p">Plati.Market</option></select>
+<div class="filters"><select id="shop" aria-label="Площадка"><option value="">Все площадки</option></select>
 <select id="kind" aria-label="Вид товара"><option value="">Все типы</option></select>
 <label class="control">От <input type="number" min="0" step="any" id="min" aria-label="Цена от"> ₽</label>
 <label class="control">До <input type="number" min="0" step="any" id="max" aria-label="Цена до"> ₽</label>
 <select id="duration" aria-label="Срок подписки"><option value="">Любой срок</option><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select>
+<select id="plan" aria-label="Тариф" hidden><option value="">Все тарифы</option></select>
+<label class="check"><input type="checkbox" id="noise">Показать скрытые <span id="hiddenCount"></span></label>
 <button id="reset">Сбросить фильтры</button></div>
 <div id="list" class="box"></div><button id="next" class="next" hidden>Показать ещё</button>
 </main><footer><details id="about"><summary>Как сравниваются цены</summary>
-<p>Поиск охватывает выборку открытых объявлений. На FunPay учитывается раздел игры, на GGsel — доступные карточки каталога. Plati.Market дополнительно проверяется во время поиска. Если площадка недоступна, используются сохранённые предложения. Время указано по твоим часам.</p>
+<p>Поиск охватывает выборку открытых объявлений. На FunPay учитывается раздел игры. Для GGsel, SteamBuy, Zaka-Zaka и Kupikod собираются доступные карточки витрин, а для Steam и GOG — популярные игры и отдельные запросы. Цены Steam указаны для России, GOG — для США. Проверь регион активации. Plati.Market дополнительно проверяется во время поиска. Если площадка недоступна, используются сохранённые предложения. Время указано по твоим часам.</p>
 <p>Знак ≈ означает пересчёт валюты по курсу ЦБ на момент сбора. Фильтр срока учитывает только явное указание одного срока в названии. Сравнивай одинаковые сроки, регионы и номиналы. Тип определён по названию и может быть неточным. Указана стартовая цена продавца, которая может относиться к минимальному количеству, пробному периоду или одной из опций. Комиссии и окончательную сумму проверь перед покупкой.</p>
+<p>По умолчанию фильтр скрывает повторы, короткий доступ, сопутствующие услуги и подозрительно низкие цены. Для подписок отсеиваются предложения дешевле 30 ₽ и аномально дешёвые относительно других подписок по запросу. Это приблизительная оценка. Выбери «Показать скрытые», чтобы увидеть их вместе с причиной.</p>
 <p>Общий каталог обновляется каждые 6 часов. Дополнительные выборки из <a style="text-decoration:underline" href="https://github.com/homychokk/lousen/actions/workflows/search.yml" target="_blank" rel="noopener noreferrer">поиска на GitHub</a> доступны в течение суток. Запустить сбор вручную могут участники с правом записи в репозиторий. Запрос и отчёт видны публично.</p>
 <div id="sources"></div></details></footer>
 <script>
 'use strict';
-const $=s=>document.getElementById(s), names={f:'FunPay',g:'GGsel',p:'Plati.Market'}, home={f:'https://funpay.com/lots/offer?id=',g:'https://ggsel.net/catalog/product/',p:'https://plati.market/itm/'}
+const $=s=>document.getElementById(s), names={f:'FunPay',g:'GGsel',p:'Plati.Market',s:'Steam',b:'SteamBuy',z:'Zaka-Zaka',k:'Kupikod',o:'GOG'}, home={f:'https://funpay.com/lots/offer?id=',g:'https://ggsel.net/catalog/product/',p:'https://plati.market/itm/',s:'https://store.steampowered.com/app/',b:'https://steambuy.com/',z:'https://zaka-zaka.com/game/',k:'https://steam.kupikod.com/ru-ru/games/',o:'https://www.gog.com/en/game/'}
 const money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',stamp=n=>new Date(n*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[x])
 const clean=s=>s.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufe0f\p{Extended_Pictographic}【】⬛]/gu,' ').replace(/[\s|•]+/g,' ').replace(/ +,/g,',').trim().slice(0,220)
-const aliases={майнкрафт:'minecraft',майн:'minecraft',роблокс:'roblox',роблоксом:'roblox',робуксы:'robux',робуксов:'robux',робакс:'robux',дискорд:'discord',нитро:'nitro',стим:'steam',стима:'steam',телеграм:'telegram',телеграмм:'telegram',тг:'telegram',звезды:'stars',звезд:'stars',старс:'stars',спотифай:'spotify',споти:'spotify',премиум:'premium',гта:'gta',иксбокс:'xbox',фортнайт:'fortnite',бравл:'brawl',старз:'stars',чатгпт:'chatgpt',плюс:'plus',ключи:'ключ',key:'ключ',месяца:'мес',месяцев:'мес',месяц:'мес',months:'мес',month:'мес',подписки:'подписка',пс:'playstation',ps:'playstation',xboxgamepass:'xbox game pass'}
-function norm(s){return clean(s).toLowerCase().replace(/ё/g,'е').replace(/гта\s*5|gta\s*v\b|gta5/g,'gta 5').replace(/(ps|playstation)\s*\+/g,'playstation plus').replace(/(\d)(мес|month)/g,'$1 $2').replace(/[^a-zа-я0-9]+/g,' ').trim().split(/\s+/).map(w=>Object.hasOwn(aliases,w)?aliases[w]:w).join(' ')}
-function kind(title,cat){
- const t=norm(title), c=norm(cat)
- if(/twitch|скин|дроп|дополнени|add on|dlc|shark|плащ|minecoin|текстур/.test(t))return 'Дополнения'
- if(/аренд|прокат|rent\b|на час/.test(t))return 'Аренда'
- if(/пробн|триал|trial\b/.test(t))return 'Пробный доступ'
- if(/gift card|подарочн\w* карт|подарочн[а-я]* карт|подарочные карты/.test(t+' '+c))return 'Карты'
- if(/пополн|robux|telegram stars|в бакс|гемы|валют/.test(c+' '+t))return 'Пополнение'
- if(/личный аккаунт|готовый аккаунт|новый аккаунт|аккаунт с |общий аккаунт|account\b|офлайн|оффлайн/.test(t))return 'Аккаунты'
- if(/premium|подписк|нитро|nitro|game pass|playstation plus|brawl pass|chatgpt plus/.test(t+' '+c))return 'Подписки'
- if(/ключ|лицензи|активаци|цифровой код/.test(t+' '+c))return 'Ключи'
- if(/аккаунт/.test(t))return 'Аккаунты'
+const aliases={террария:'terraria',раст:'rust',ведьмак:'witcher',хадес:'hades',киберпанк:'cyberpunk',элден:'elden',ринг:'ring',кэнва:'canva',капкат:'capcut',нетфликс:'netflix',ютуб:'youtube',клоуд:'claude',миджорни:'midjourney',cs2:'counter strike 2',майнкрафт:'minecraft',майн:'minecraft',роблокс:'roblox',роблоксом:'roblox',робуксы:'robux',робуксов:'robux',робакс:'robux',дискорд:'discord',нитро:'nitro',стим:'steam',стима:'steam',телеграм:'telegram',телеграмм:'telegram',тг:'telegram',звезды:'stars',звезд:'stars',старс:'stars',спотифай:'spotify',споти:'spotify',премиум:'premium',гта:'gta',иксбокс:'xbox',фортнайт:'fortnite',бравл:'brawl',старз:'stars',чатгпт:'chatgpt',плюс:'plus',ключи:'ключ',key:'ключ',месяца:'мес',месяцев:'мес',месяц:'мес',months:'мес',month:'мес',подписки:'подписка',пс:'playstation',ps:'playstation',xboxgamepass:'xbox game pass'}
+function norm(s){return clean(s.replace(/™/g,'')).toLowerCase().replace(/grand theft auto v\b/g,'gta 5').replace(/gamepass/g,'game pass').replace(/подарочн[а-я]+ карт[а-я]*|gift cards?/g,'gift card').replace(/пополнени[ея]|пополнить|top up|steam wallet/g,m=>m==='steam wallet'?'steam пополнение':'пополнение').replace(/ё/g,'е').replace(/гта\s*5|gta\s*v\b|gta5/g,'gta 5').replace(/(ps|playstation)\s*\+/g,'playstation plus').replace(/(\d)(мес|month)/g,'$1 $2').replace(/[^a-zа-я0-9]+/g,' ').trim().split(/\s+/).map(w=>Object.hasOwn(aliases,w)?aliases[w]:w).join(' ')}
+
+const topics={
+ 'Популярное':['Spotify Premium','Xbox Game Pass','Minecraft','Roblox','Terraria','Discord Nitro','Cyberpunk 2077'],
+ 'Игры':['Terraria','Cyberpunk 2077','Stardew Valley','Rust','Elden Ring','Red Dead Redemption 2','Witcher 3','GTA 5','Hades','Minecraft','Counter-Strike 2 Prime'],
+ 'Подписки':['Xbox Game Pass','PlayStation Plus','Spotify Premium','Discord Nitro','Telegram Premium','YouTube Premium','Netflix'],
+ 'ИИ-сервисы':['ChatGPT Plus','Claude','Gemini','Midjourney'],
+ 'Программы':['Canva','CapCut','Adobe'],
+ 'Игровая валюта':['Robux','PUBG Mobile UC','Genshin Impact','Mobile Legends','Valorant Points','Free Fire','Brawl Stars','Clash Royale','Clash of Clans','Minecraft Minecoins','Fortnite'],
+ 'Пополнение':['Steam Пополнение','Telegram Stars','Xbox Пополнение','PlayStation Пополнение'],
+ 'Карты':['Google Play','Apple Gift Card','Roblox Gift Card','Spotify Подарочные карты']
+}
+function menu(group){
+ $('groups').replaceChildren()
+ $('examples').replaceChildren()
+ for(const key of Object.keys(topics)){
+  const b=document.createElement('button')
+  b.textContent=key;b.setAttribute('aria-pressed',String(key===group))
+  b.onclick=()=>menu(key);$('groups').append(b)
+ }
+ for(const s of topics[group]){
+  const b=document.createElement('button');b.textContent=s;b.classList.toggle('active',norm(s)===norm($('q').value))
+  b.onclick=()=>{$('q').value=s;start()}
+  $('examples').append(b)
+ }
+}
+function kind(title,cat,m){
+ const t=norm(title),c=norm(cat),both=t+' '+c
+ if(/подписчик|просмотр|прослушивани|репост|реакци[ия]|накрутк|продвижен|лайк[иа]|followers|реклам|буст сервер|server boost|продвигай/.test(t))return 'Продвижение'
+ if(/аренд|прокат|\brent(al)?\b|на час|почасов|\d+\s*(ч\b|час)|\dч( |$)/.test(t))return 'Аренда'
+ if(/карта для активации|карт[аы] привязк|смен[аы] регион|услуг[аи]|привязк[аи] карт|виртуальная карта|оплат[аы] с вашего|помощь в |активация игры|activation service|продление с вашего|улучшение с подписки/.test(t))return 'Услуги'
+ if(/пробн|триал|promo link|промо ссыл|trial\b|промокод|промо код|promo code|для новых аккаунт|для новых пользовател|только для новых|for new accounts/.test(t))return 'Пробный доступ'
+ if(/офлайн|оффлайн|offline|online only|семейн[а-я]+ доступ/.test(t))return 'Офлайн-доступ'
+ if(/^аккаунт |^account |автокод|steam guard|без guard|общая учет|steam deck|аккаунт (?:на |срок )?\d+ (?:мес|дн)|общий ак|общем ак|общего ак|шеринг|shar(ed|e) account|готовый ак|новый аккаунт|аккаунт с |аккаунт для|личный аккаунт|new account|fresh account|full access|полный доступ|аккаунт навсегда/.test(t))return 'Аккаунты'
+ if(/twitch|скин|helmet|retention|время хорошо проведено|minecraft.*(hat\b|hoodie|cosmetic|маска|косметик)|дроп|дополнени|add on|\bdlc\b|shark|плащ|текстур|\bcape\b|\bskin\b|саундтрек|soundtrack|artbook|art book|season pass|expansion|phantom liberty|shadow of the erdtree|sunburn pack|instrument pack|voice props pack|blood and wine|hearts of stone|пакет предметов|bundle drop|\bmod\b|шейдер/.test(t))return 'Дополнения'
+ if(/gift card|подарочн[а-я]* карт|itunes|карта оплаты/.test(both))return 'Подарочные карты'
+ if(/robux|telegram stars|в бакс|гемы|алмаз|валют|кристалл|minecoin|valorant points|pubg mobile uc|v bucks|звёзды/.test(both))return 'Игровая валюта'
+ if(/пополн|top up|steam wallet|кошельк/.test(both))return 'Пополнение'
+ if(/подписк|нитро|nitro|game pass|playstation plus|brawl pass|chatgpt|spotify|youtube premium|telegram premium|netflix|claude|midjourney|gemini|canva|capcut|adobe/.test(both))return 'Подписки'
+ if(/аккаунт|account\b/.test(t))return 'Аккаунты'
+ if(/steamgift|подарок в steam|steam gift|гифт/.test(t))return 'Подарки'
+ if(/ключ|лицензи|активаци|цифровой код/.test(both))return 'Ключи'
+ if(['s','o','z','k','b'].includes(m))return 'Игры'
  return 'Прочее'
 }
+function edition(query,t){
+ const sets=[
+ [/game pass/,[['Ultimate',/\bultimate\b|ультим/],['Premium',/\bpremium\b/],['Essential',/\bessential\b/],['PC Game Pass',/\bpc\b|пк/],['Core',/\bcore\b/]]],
+ [/playstation plus/,[['Extra',/\bextra\b/],['Deluxe',/\bdeluxe\b/],['Essential',/\bessential/],['Premium',/\bpremium\b/]]],
+ [/spotify/,[['Individual',/individual|индивидуальн|личная/],['Duo',/\bduo\b|дуо/],['Family',/family|семейн|семья/],['Student',/student|студен/]]],
+ [/discord|nitro/,[['Basic',/basic|бейсик/],['Full',/full|фулл/]]],
+ [/chatgpt|claude|gemini/,[['Plus',/\bplus\b/],['Pro',/\bpro\b/],['Go',/\bgo\b/],['Max',/\bmax\b/]]]]
+ const set=sets.find(([re])=>re.test(query))
+ if(!set)return ''
+ const hits=set[1].filter(([,re])=>re.test(t))
+ if(hits.length===2&&hits.some(h=>h[0]==='PC Game Pass')&&hits.some(h=>h[0]==='Ultimate'))return 'Ultimate'
+ return hits.length===1?hits[0][0]:hits.length?'Несколько тарифов':''
+}
+const dirtyTypes=new Map([
+ ['Продвижение',/накрутк|подписчик|продвижен|буст|просмотр/],['Услуги',/услуг|смена регион|для активации/],
+ ['Пробный доступ',/trial|триал|пробн|промокод/],['Аренда',/аренд|rent|час/],
+ ['Аккаунты',/аккаунт|account/],['Офлайн-доступ',/офф?лайн|offline/],
+ ['Дополнения',/dlc|дополнен|саундтрек|soundtrack|плащ|скин|текстур|cape|phantom liberty|shadow of the erdtree/]
+])
+function problem(x,q,chosen){
+ const t=x.normal, special=dirtyTypes.get(x.type)
+ if(special&&chosen!==x.type&&!special.test(q))return x.type
+ if(/спец лот|спецлот|специальный лот|индивидуальный лот|для покупателя|по договоренности|договорная цена|покупка любой акции|куплю игру|чат бот|чат ботов|на заказ по договоренности|цена договорная/.test(t))return 'Нет точной цены'
+ if(/^(claude|chatgpt|gemini|midjourney|capcut|canva|adobe)/.test(q)&&!/\bapi\b|баланс|токен/.test(q)&&/\bapi\b|через панел|прокси|кредитов|продам запрос/.test(t))return 'Другая услуга'
+ if(/game pass|nitro|spotify|youtube premium|telegram premium|netflix|playstation plus|chatgpt plus/.test(q)&&!(/trial|пробн|аренд/.test(q))&&x.price<60)return 'Подозрительная цена'
+ if(/^(steam|xbox|playstation) пополнение/.test(q)&&x.price<1)return 'Цена за единицу'
+ if(/рулетк|случайн|рандом|\brandom\b|розыгрыш|лотерея|метод заработка|инструкция|обучени|гайд|взлом|чит для|приватный клиент|читы|бесплатный способ|схема заработка|шанс выиграть|кейс с |стикер пак|репак|пиратск/.test(t))return 'Сторонний товар'
+ if(/game pass|plus|premium|nitro|подписк|netflix|claude|midjourney|capcut|canva|spotify/.test(q)){
+  if(/proxy|vpn|впн|прокси|mtproto|привязк|нужна карта|требуется карта/.test(t)&&!/vpn|впн|прокси|proxy/.test(q))return 'Сопутствующая услуга'
+  if((x.type==='Игровая валюта'||x.type==='Пополнение'||x.type==='Подарочные карты')&&!/карт|gift card|пополн/.test(q)&&!chosen)return 'Другой формат'
+  if(x.type==='Подписки'&&!/дн|день|days|час/.test(q)&&/(^| )([1-9]|1\d|2[0-7])\s*(дн|ден|days?|д( |$)|сут|час)/.test(t))return 'Короткий доступ'
+  if(x.type==='Подписки'&&x.price<30)return 'Подозрительная цена'
+  if(/game pass/.test(q)&&!(/game pass|гейм пасс|геймпасс/.test(t)))return 'Неполное совпадение'
+  if(/game pass/.test(q)&&/баланс|оплат[аы] ваш|привяз[а-я]* карт|ключ для пробн|дешевле по ссылке/.test(t))return 'Сопутствующая услуга'
+ }
+ if(/minecraft/.test(q)&&!/minecoin|валют/.test(q)&&x.type==='Игровая валюта')return 'Игровая валюта'
+ if(/minecraft/.test(q)&&!/dungeons|legends|minecoin|донат|валют|ресурс|скин|плащ/.test(q)&&/dungeons|legends|minecoin|launcher|resource pack|лаунчер|сервер|плагин|клиент/.test(t))return 'Сопутствующий товар'
+ if(/terraria|cyberpunk|elden ring|red dead redemption|stardew valley|witcher 3|minecraft|gta 5|^rust$|^hades$/.test(q)&&/модификац|игровые деньги|валют|буст|прокачк|фарм|steam points|прохождени|сохранени|настройк|обои|wallpaper|торрент|предметы|доставка предмет/.test(t))return 'Сопутствующий товар'
+ if(/terraria|cyberpunk|elden ring|red dead redemption|stardew valley|witcher 3|minecraft|gta 5|^rust$|^hades$/.test(q)){
+  if((q==='hades'||q==='rust')&&!t.startsWith(q+' ')&&t!==q&&!t.includes(' '+q+' steam'))return 'Другое название'
+  if(/п2 п3|п1 п2|доступ к игре|режим офлайн|offline activation|авто код/.test(t))return 'Ограниченный доступ'
+  if([/terraria/,/minecraft/,/gta [5v]|grand theft auto/,/red dead redemption/,/cyberpunk/,/sea of thieves/,/forza horizon/,/stardew valley/,/baldur/,/elden ring/,/rdr 1/,/witcher 3/,/hades/,/graveyard keeper/].filter(re=>re.test(t)).length>1||/\d{2,} (игр|games)/.test(t))return 'Сборник игр'
+  if(/appstore|itunes|iphone|ipad|ios\b/.test(t)&&!/appstore|itunes|iphone|ipad|ios\b/.test(q))return 'Мобильная версия'
+  if(x.type!=='Игры'&&x.price<120&&!/minecoin/.test(q))return 'Подозрительная цена'
+ }
+ if(x.price<5&&!/пополн|robux|stars|гемы|uc\b|валют|донат|minecoin|алмаз|баланс|points/.test(x.search))return 'Подозрительная цена'
+ return ''
+}
+function refine(matches,q,chosen){
+ const offers=matches.map(x=>({...x,plan:edition(q,x.normal),flag:problem(x,q,chosen)}))
+ const pool=offers.filter(x=>!x.flag&&x.type==='Подписки').map(x=>x.price).sort((a,b)=>a-b)
+ const floor=pool.length>=12?Math.min(150,pool[Math.floor(pool.length/2)]*.16):0
+ const unique=new Set()
+ for(const x of offers.sort((a,b)=>a.price-b.price)){
+   if(!x.flag&&x.type==='Подписки'&&x.price<floor)x.flag='Заниженная цена'
+   const key=[x.m,x.seller.toLowerCase(),x.normal.replace(/\b(auto|24 7|instant)\b|автовыдача|автодоставка|моментально/g,'').replace(/\s+/g,' ').trim()].join('|')
+   if(unique.has(key))x.flag='Повтор'
+   unique.add(key)
+ }
+ return offers
+}
+
 function duration(s){
  if(/\d+\s*[-–—/]\s*\d+/.test(s.replace(/24\/7/g,'')))return ''
  const durations=[...norm(s).matchAll(/(?:^| )(\d+) (мес|дн[ея]|дней|год|year|days)/g)]
@@ -108,11 +218,12 @@ function duration(s){
 function pack(m,c,time,r){
  const [id,title,price,seller,orig]=r
  if(!Object.hasOwn(home,m)||!Number.isFinite(price)||price<=0||!title||!Number.isFinite(time))return
- if(!(m==='f'?/^\d+$/:m==='g'?/^[\w.-]+-\d+$/:/^[\w.%~-]+\/\d+$/).test(id))return
- const name=clean(title);if(!name)return
+ const patterns={f:/^\d+$/,s:/^\d+$/,b:/^[a-z]+\/[\w-]+\/$/,g:/^[\w.-]+-\d+$/,p:/^[\w.%~-]+\/\d+$/}
+ if(!(patterns[m]||/^[\w-]+$/).test(id))return
+ const name=clean(m==='b'?title.replace(/^.*куплен ключ\s+/i,''):title).replace(/\[\s*\]|【\s*】/g,' ').replace(/\s+/g,' ').trim();if(!name)return
  const cat=c==='Minecraft Ключи'&&!/minecra|майнкрафт|java|bedrock/i.test(name)?'':c
- const search=norm(cat+' '+name)
- return {m,id,price,time,name,seller:clean(seller||''),orig,cat,search,type:kind(name,cat),url:home[m]+id}
+ const search=norm(cat+' '+name+' '+(m==='s'||m==='o'?names[m]:''))
+ return {m,id,price,time,name,seller:clean(seller||''),orig,cat,search,words:search.split(" "),normal:norm(name),type:kind(name,cat,m),url:home[m]+id}
 }
 function unpack(db){
  const out=[]
@@ -122,15 +233,15 @@ function unpack(db){
  }
  return out
 }
-const icon=m=>'<span class="mark '+m+'" aria-hidden="true">'+({f:'F',g:'GG',p:'P'})[m]+'</span>'
+const icon=m=>'<span class="mark '+m+'" aria-hidden="true">'+({f:'F',g:'GG',p:'P',b:'SB',s:'S',z:'Z',k:'K',o:'G'})[m]+'</span>'
 let base=[],extra=[],search='',state='',loaded=false,limit=20,seq=0,controller,source='Загрузка каталога…'
 let initial=new URLSearchParams(location.search).get('q')?.slice(0,85)||'Spotify Premium'
 $('q').value=initial
-for(const s of ['Spotify Premium','Minecraft','Roblox','Discord Nitro','Telegram Premium','Xbox Game Pass']){
- const b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('q').value=s;start()};$('examples').append(b)
-}
-const filterIds=['min','max','shop','kind','duration','order']
-function reset(){for(const id of filterIds)$(id).value=id==='order'?'asc':'';limit=20}
+for(const [id,title] of Object.entries(names))$('shop').add(new Option(title,id))
+menu('Популярное')
+$('noise').onchange=()=>{limit=20;render()}
+const filterIds=['min','max','shop','kind','duration','plan','order']
+function reset(){$("noise").checked=false;for(const id of filterIds)$(id).value=id==='order'?'asc':'';limit=20}
 for(const id of filterIds)$(id).oninput=()=>{limit=20;render()}
 $('reset').onclick=()=>{reset();render()}
 $('help').onclick=()=>{$('about').open=true}
@@ -144,11 +255,11 @@ $('stats').onclick=e=>{
 }
 function render(){
  const tokens=norm(search).split(' ').filter(Boolean)
- const test=x=>tokens.every(w=>/^\d+$/.test(w)?x.search.split(' ').includes(w):x.search.includes(w))
+ const test=x=>tokens.every(w=>x.words.some(word=>word===w||(w.length>=5&&word.startsWith(w))))
  const seen=new Map()
  for(const x of [...base,...extra]){
-   if(!test(x)||(!tokens.length))continue
-   const key=x.m+':'+x.id.split('/').pop()
+   if(!test(x)||!tokens.length)continue
+   const key=x.m+':'+(x.m==='p'?x.id.split('/').pop():x.id)
    if(!seen.has(key)||seen.get(key).time<=x.time)seen.set(key,x)
  }
  const matches=[...seen.values()]
@@ -159,10 +270,22 @@ function render(){
  $('kind').value=chosen
  const low=Number($('min').value),high=$('max').value===''?Infinity:Number($('max').value)
  const term=$('duration').value
- const rows=matches.filter(x=>(!term||duration(x.name)===term)&&x.price>=low&&x.price<=high&&(!chosen||chosen===x.type)).sort((a,b)=>a.price-b.price)
+ const classified=refine(matches,norm(search),chosen)
+ const plan=$('plan').value
+ const plans=[...new Set(classified.map(x=>x.plan).filter(Boolean))].sort()
+ if(plan&&!plans.includes(plan))plans.push(plan)
+ $('plan').hidden=!plans.length
+ $('plan').replaceChildren(new Option('Все тарифы',''),...plans.map(p=>new Option(p,p)))
+ $('plan').value=plan
+ const filtered=classified.filter(x=>(!plan||x.plan===plan)&&(!term||duration(x.name)===term)&&x.price>=low&&x.price<=high&&(!chosen||chosen===x.type))
+ const hidden=filtered.filter(x=>x.flag&&(!$('shop').value||x.m===$('shop').value)).length
+ $('hiddenCount').textContent='('+hidden+')'
+ const rows=filtered.filter(x=>$('noise').checked||!x.flag)
  const shop=$('shop').value
  const unusuallyLow=rows.length>=12&&rows[0].price<rows[Math.floor(rows.length/2)].price/10
- $('stats').innerHTML=Object.keys(names).map(m=>{
+ const visible=[...new Set(rows.map(x=>x.m))]
+ $('shops').innerHTML='Площадки с предложениями · <strong>'+visible.length+' из '+Object.keys(names).length+'</strong>'+(shop?' · '+esc(names[shop]):'')
+ $('stats').innerHTML=visible.map(m=>{
   const group=rows.filter(x=>x.m===m),first=group[0]
   return '<button data-shop="'+m+'" aria-pressed="'+(shop===m)+'" class="'+(shop===m?'chosen ':'')+(first&&first.price===rows[0].price?'best':'')+'">'+icon(m)+'<span><strong>'+names[m]+'</strong><small>'+(first?stamp(first.time):loaded?'Нет совпадений':'Загрузка…')+'</small></span><b>'+(first?'<small>от </small>'+(first.orig?'≈ ':'')+money(first.price):'—')+'</b></button>'
  }).join('')
@@ -174,12 +297,12 @@ function render(){
  $('count').textContent=view.length.toLocaleString('ru')
  $('next').hidden=view.length<=limit
  if(!view.length){
-   const [label,hint]=low>high?['Проверь диапазон цен','Минимальная цена больше максимальной.']:!loaded||state.startsWith('Поиск')?['Ищем предложения…','']:matches.length?['Нет предложений с такими фильтрами','Выбери другую площадку или сбрось фильтры.']:['Нет совпадений в доступной выборке','Попробуй короче или на английском. Например, Minecraft или Spotify Premium.']
+   const [label,hint]=low>high?['Проверь диапазон цен','Минимальная цена больше максимальной.']:!loaded||state.startsWith('Поиск')?['Ищем предложения…','']:hidden&&!$('noise').checked?['Предложения скрыты фильтром','Включи «Показать скрытые», чтобы увидеть их и причины фильтрации.']:matches.length?['Нет предложений с такими фильтрами','Выбери другую площадку или сбрось фильтры.']:['Нет совпадений в доступной выборке','Попробуй короче или на английском. Например, Minecraft или Spotify Premium.']
    $('list').innerHTML='<div class="note">'+label+'<p>'+hint+'</p></div>';return
  }
  const head='<div class="row head"><span>Площадка</span><span>Товар и продавец</span><span>Цена от</span><span></span></div>'
  $('list').innerHTML=head+view.slice(0,limit).map(x=>{
-   const note=[x.cat,x.type,x.seller].filter(Boolean).map(esc).join(' · ')
+   const note=[x.cat,x.type,x.plan,x.seller].filter(Boolean).map(esc).join(' · ')+(x.flag?' · <span class="flag">'+esc(x.flag)+'</span>':'')
    return '<div class="row"><div class="badge">'+icon(x.m)+'<span>'+names[x.m]+'<small>'+stamp(x.time)+'</small></span></div><div class="title"><a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.name)+'</a><small>'+note+'</small></div><div class="price '+(x.price===min?'low':'')+'">'+(x.orig?'≈ ':'')+money(x.price)+(x.orig?'<small>'+esc(x.orig)+'</small>':'')+(x.price===min?'<small>Минимум</small>':'')+'</div><a class="open" target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'" aria-label="Открыть товар на '+names[x.m]+'">Открыть</a></div>'
  }).join('')
 }
@@ -200,9 +323,10 @@ async function start(){
  if(!norm(q).trim()||norm(q).length<2){$('q').setCustomValidity('Введи хотя бы два символа');$('q').reportValidity();return}
  controller?.abort();controller=new AbortController()
  const current=++seq,c=controller;search=q;extra=[];reset()
+ document.querySelectorAll('#examples button').forEach(b=>b.classList.toggle('active',norm(b.textContent)===norm(q)))
  history.replaceState(null,'','?q='+encodeURIComponent(q))
  state='Поиск на Plati.Market…'
- $('sources').innerHTML='<a href="https://funpay.com/">FunPay</a><a href="https://ggsel.net/catalog">Каталог GGsel</a><a href="https://plati.market/search/'+encodeURIComponent(q)+'">Поиск на Plati.Market</a>'
+ $('sources').innerHTML='<a href="https://funpay.com/">FunPay</a><a href="https://ggsel.net/catalog">Каталог GGsel</a><a href="https://plati.market/search/'+encodeURIComponent(q)+'">Поиск на Plati.Market</a><a href="https://store.steampowered.com/search/?term='+encodeURIComponent(q)+'">Steam</a><a href="https://steambuy.com/">SteamBuy</a><a href="https://zaka-zaka.com/">Zaka-Zaka</a><a href="https://kupikod.com/">Kupikod</a><a href="https://www.gog.com/en/games?query='+encodeURIComponent(q)+'">GOG</a>'
  render()
  const timer=setTimeout(()=>c.abort(),10000)
  const results=await Promise.allSettled(['price-asc','popular'].map(s=>live(norm(q),s,c.signal)))
@@ -223,9 +347,9 @@ async function load(){
  await Promise.allSettled(['./offers.json','https://raw.githubusercontent.com/homychokk/lousen/price-data/offers.json'].map(async(path,i)=>{
    const items=await readDB(path)
    if(newer)return
-   newer=!!i;base=items;loaded=true;source=newer?'FunPay и GGsel из каталога':'Резервная выборка FunPay и GGsel';render()
+   newer=!!i;base=items;loaded=true;source=newer?'Цены из каталога GitHub':'Резервная выборка';render()
  }))
- if(!loaded){loaded=true;source='Каталог FunPay и GGsel временно недоступен';render()}
+ if(!loaded){loaded=true;source='Каталог GitHub временно недоступен';render()}
 }
 start();load()
 </script></body></html>
