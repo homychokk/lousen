@@ -1,0 +1,38 @@
+name: Refresh price index
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/prices.py'
+      - '.github/workflows/prices.yml'
+permissions:
+  contents: write
+concurrency: price-index
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load last good catalog
+        run: |
+          if git ls-remote --exit-code origin refs/heads/price-data >/dev/null; then
+            git fetch --depth=1 origin refs/heads/price-data
+            git show FETCH_HEAD:offers.json > prices/offers.json
+            echo "PREVIOUS=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          fi
+      - name: Collect public prices
+        run: |
+          python -m pip install beautifulsoup4==4.13.4 requests==2.32.5
+          python .github/prices.py
+      - name: Update only the data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w prices/offers.json)
+          tree=$(printf '100644 blob %s\toffers.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" ${PREVIOUS:+-p "$PREVIOUS"} -m 'Update market prices')
+          git push origin "$commit:refs/heads/price-data"
