@@ -100,7 +100,7 @@ footer{padding:36px 0 43px;font-size:14px;color:var(--sub)}summary{cursor:pointe
 const $=s=>document.getElementById(s), names={f:'FunPay',g:'GGsel',p:'Plati.Market',s:'Steam',b:'SteamBuy',z:'Zaka-Zaka',k:'Kupikod',o:'GOG'}, home={f:'https://funpay.com/lots/offer?id=',g:'https://ggsel.net/catalog/product/',p:'https://plati.market/itm/',s:'https://store.steampowered.com/app/',b:'https://steambuy.com/',z:'https://zaka-zaka.com/game/',k:'https://steam.kupikod.com/ru-ru/games/',o:'https://www.gog.com/en/game/'}
 const money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',stamp=n=>new Date(n*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[x])
-const clean=s=>s.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufe0f\p{Extended_Pictographic}【】⬛]/gu,' ').replace(/[\s|•]+/g,' ').replace(/ +,/g,',').trim().slice(0,220)
+const clean=s=>s.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufe0f\p{Extended_Pictographic}【】⬛\u2580-\u259f\u2800-\u28ff〖〗ᬊ┃▐]/gu,' ').replace(/[\s|•]+/g,' ').replace(/ +,/g,',').trim().slice(0,220)
 const aliases={террария:'terraria',раст:'rust',ведьмак:'witcher',хадес:'hades',киберпанк:'cyberpunk',элден:'elden',ринг:'ring',кэнва:'canva',капкат:'capcut',нетфликс:'netflix',ютуб:'youtube',клоуд:'claude',миджорни:'midjourney',cs2:'counter strike 2',майнкрафт:'minecraft',майн:'minecraft',роблокс:'roblox',роблоксом:'roblox',робуксы:'robux',робуксов:'robux',робакс:'robux',дискорд:'discord',нитро:'nitro',стим:'steam',стима:'steam',телеграм:'telegram',телеграмм:'telegram',тг:'telegram',звезды:'stars',звезд:'stars',старс:'stars',спотифай:'spotify',споти:'spotify',премиум:'premium',гта:'gta',иксбокс:'xbox',фортнайт:'fortnite',бравл:'brawl',старз:'stars',чатгпт:'chatgpt',плюс:'plus',ключи:'ключ',key:'ключ',месяца:'мес',месяцев:'мес',месяц:'мес',months:'мес',month:'мес',подписки:'подписка',пс:'playstation',ps:'playstation',xboxgamepass:'xbox game pass'}
 function norm(s){return clean(s.replace(/™/g,'')).toLowerCase().replace(/grand theft auto v\b/g,'gta 5').replace(/gamepass/g,'game pass').replace(/подарочн[а-я]+ карт[а-я]*|gift cards?/g,'gift card').replace(/пополнени[ея]|пополнить|top up|steam wallet/g,m=>m==='steam wallet'?'steam пополнение':'пополнение').replace(/ё/g,'е').replace(/гта\s*5|gta\s*v\b|gta5/g,'gta 5').replace(/(ps|playstation)\s*\+/g,'playstation plus').replace(/(\d)(мес|month)/g,'$1 $2').replace(/[^a-zа-я0-9]+/g,' ').trim().split(/\s+/).map(w=>Object.hasOwn(aliases,w)?aliases[w]:w).join(' ')}
 
@@ -132,11 +132,11 @@ function kind(title,cat,m){
  const t=norm(title),c=norm(cat),both=t+' '+c
  if(/подписчик|просмотр|прослушивани|репост|реакци[ия]|накрутк|продвижен|лайк[иа]|followers|реклам|буст сервер|server boost|продвигай/.test(t))return 'Продвижение'
  if(/аренд|прокат|\brent(al)?\b|на час|почасов|\d+\s*(ч\b|час)|\dч( |$)/.test(t))return 'Аренда'
- if(/карта для активации|карт[аы] привязк|смен[аы] регион|услуг[аи]|привязк[аи] карт|виртуальная карта|оплат[аы] с вашего|помощь в |активация игры|activation service|продление с вашего|улучшение с подписки/.test(t))return 'Услуги'
+ if(/создание аккаунта|регистрация аккаунта|карта для активации|карт[аы] привязк|смен[аы] (?:платежного )?регион|услуг[аи]|привязк[аи] карт|виртуальная карта|оплат[аы] с вашего|помощь в |активация игры|activation service|продление с вашего|улучшение с подписки/.test(t))return 'Услуги'
  if(/пробн|триал|promo link|промо ссыл|trial\b|промокод|промо код|promo code|для новых аккаунт|для новых пользовател|только для новых|for new accounts/.test(t))return 'Пробный доступ'
  if(/офлайн|оффлайн|offline|online only|семейн[а-я]+ доступ/.test(t))return 'Офлайн-доступ'
  if(/^аккаунт |^account |автокод|steam guard|без guard|общая учет|общий steam|shared steam|login pass(?:word)?\b|логин (?:и )?пароль|аккаунт (?:на |срок )?\d+ (?:мес|дн)|общий ак|общем ак|общего ак|шеринг|shar(ed|e) account|готовый ак|новый аккаунт|аккаунт с |аккаунт для|личный аккаунт|new account|fresh account|full access|полный доступ|аккаунт навсегда/.test(t))return 'Аккаунты'
- if(/twitch|скин|helmet|retention|время хорошо проведено|minecraft.*(hat\b|hoodie|cosmetic|маска|косметик)|дроп|дополнени|add on|\bdlc\b|shark|плащ|текстур|\bcape\b|\bskin\b|саундтрек|soundtrack|artbook|art book|season pass|expansion|phantom liberty|shadow of the erdtree|sunburn pack|instrument pack|voice props pack|blood and wine|hearts of stone|пакет предметов|bundle drop|\bmod\b|шейдер/.test(t))return 'Дополнения'
+ if(/twitch|скин|helmet|retention|время хорошо проведено|minecraft.*(hat\b|hoodie|cosmetic|маска|косметик)|дроп|дополнени|add on|\bdlc\b|shark|плащ|текстур|\bcape\b|\bskin\b|саундтрек|soundtrack|artbook|art book|season pass|expansion|phantom liberty|shadow of the erdtree|sunburn pack|instruments? pack|warhammer 40 000 pack|tarnished pack|quest pack|voice props pack|blood and wine|hearts of stone|пакет предметов|bundle drop|\bmod\b|шейдер/.test(t))return 'Дополнения'
  if(/gift card|подарочн[а-я]* карт|itunes|карта оплаты/.test(both))return 'Подарочные карты'
  if(/robux|telegram stars|в бакс|гемы|алмаз|валют|кристалл|minecoin|valorant points|pubg mobile uc|v bucks|звёзды/.test(both))return 'Игровая валюта'
  if(/пополн|top up|steam wallet|кошельк/.test(both))return 'Пополнение'
@@ -169,7 +169,14 @@ const dirtyTypes=new Map([
 function problem(x,q,chosen){
  const t=x.normal, special=dirtyTypes.get(x.type)
  if(special&&chosen!==x.type&&!special.test(q))return x.type
- if(/спец лот|спецлот|специальный лот|индивидуальный лот|для покупателя|по договоренности|договорная цена|покупка любой акции|куплю игру|чат бот|чат ботов|на заказ по договоренности|цена договорная/.test(t))return 'Нет точной цены'
+ if(/спец лот|спецлот|специальный лот|индивидуальный лот|для покупателя|по договоренности|договорная цена|покупка любой акции|куплю игру|куплю любую акци|уточняйте в чате|если есть (?:акция|скидк)|если цена|если в игре есть|если у вас есть акция|чат бот|чат ботов|на заказ по договоренности|цена договорная/.test(t))return 'Нет точной цены'
+ if(/gift card/.test(q)&&!/gift card|гифт кард|гифткард|giftcard|подарочн|карта оплат|itunes/.test(t))return 'Карта не указана'
+ if(/minecoin/.test(q)&&!/minecoin|майнкоин|майн коин/.test(t))return 'Другая валюта'
+ if(/^(claude|chatgpt|gemini|midjourney)/.test(q)){
+  if(/быстры[ех] час|fast hours|промпт|промт|prompt|запросов для|телеграм бот|telegram бот|нейро систем|универсальная нейро|набор запросов|шаблоны для|текстов для/.test(t)&&!/промпт|промт|prompt|бот/.test(q))return 'Сопутствующий товар'
+  if([/\b(?:gpt|chatgpt)\b/,/claude/,/gemini/,/midjourney/,/github copilot/].filter(re=>re.test(t)).length>1)return 'Несколько сервисов'
+  if(/личного и общего|общий доступ|общая подписка|shared access|общий тариф/.test(t))return 'Общий доступ'
+ }
  if(/^(claude|chatgpt|gemini|midjourney|capcut|canva|adobe)/.test(q)&&!/\bapi\b|баланс|токен/.test(q)&&/\bapi\b|через панел|прокси|кредитов|продам запрос/.test(t))return 'Другая услуга'
  if(/game pass|nitro|spotify|youtube premium|telegram premium|netflix|playstation plus|chatgpt plus/.test(q)&&!(/trial|пробн|аренд/.test(q))&&x.price<60)return 'Подозрительная цена'
  if(/^(steam|xbox|playstation) пополнение/.test(q)&&x.price<1)return 'Цена за единицу'
@@ -189,7 +196,7 @@ function problem(x,q,chosen){
   if(q==='hades'&&/\bhades (2|ii)\b/.test(t))return 'Другая часть игры'
   if((q==='hades'||q==='rust')&&!t.startsWith(q+' ')&&t!==q&&!t.includes(' '+q+' steam'))return 'Другое название'
   if(/п2 п3|п1 п2|доступ к игре|режим офлайн|offline activation|авто код/.test(t))return 'Ограниченный доступ'
-  if([/terraria/,/minecraft/,/gta [5v]|grand theft auto/,/red dead redemption/,/cyberpunk/,/sea of thieves/,/forza horizon/,/stardew valley/,/baldur/,/elden ring/,/rdr 1/,/witcher 3/,/hades/,/graveyard keeper/].filter(re=>re.test(t)).length>1||/(?:^| )(?:[2-9]|\d{2,}) (?:игр(?:ы)?|games)(?: |$)/.test(t))return 'Сборник игр'
+  if([/dark souls/,/sekiro/,/terraria/,/minecraft/,/gta [5v]|grand theft auto/,/red dead redemption/,/cyberpunk/,/sea of thieves/,/forza horizon/,/stardew valley/,/baldur/,/elden ring/,/rdr 1/,/witcher 3/,/hades/,/graveyard keeper/].filter(re=>re.test(t)).length>1||/(?:^| )(?:[2-9]|\d{2,}) (?:игр(?:ы)?|games)(?: |$)/.test(t))return 'Сборник игр'
   if(/appstore|itunes|iphone|ipad|\bios\b|android|андроид|google play|play market/.test(t)&&!/appstore|itunes|iphone|ipad|\bios\b|android|андроид|google play|play market/.test(q))return 'Мобильная версия'
   if(x.type!=='Игры'&&x.price<120&&!/minecoin/.test(q))return 'Подозрительная цена'
  }
