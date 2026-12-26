@@ -4,6 +4,17 @@ from pathlib import Path
 from urllib.parse import urlencode, quote
 from bs4 import BeautifulSoup
 import requests
+from xml.etree import ElementTree
+
+def rates():
+    if CACHE:return {}
+    try:
+        response=requests.get('https://www.cbr.ru/scripts/XML_daily.asp',timeout=12)
+        root=ElementTree.fromstring(response.content)
+        return {v.findtext('CharCode'): float(v.findtext('Value').replace(',','.'))/int(v.findtext('Nominal')) for v in root.findall('Valute')}
+    except Exception:
+        return {}
+FX={}
 
 OUT=Path('prices/offers.json')
 CACHE=os.getenv('PRICE_FIXTURES')
@@ -18,7 +29,7 @@ CATS={
  'funpack':(1331,'Roblox Robux Донат'),'funmc':(1016,'Minecraft Minecoins')
 }
 QUERIES=['Minecraft','Discord Nitro','Telegram Premium','Roblox','Xbox Game Pass','PlayStation Plus','Steam','GTA 5','ChatGPT Plus','Fortnite','Telegram Stars','Spotify Premium','Brawl Stars','Minecraft Java Bedrock','Roblox Gift Card']
-GGCATS={'gcat':'','gggames':'/igry-po-nazvaniyu','ggsubs':'/podpisochnye-servisy','ggcurrency':'/game-currency','ggmob':'/mobile-games','ggprogram':'/programs-new','ggsteam':'/steam-wallet'}
+GGCATS={'gcat':''}
 def clean(s):
     return ' '.join(re.sub(r'[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufe0f\U0001f000-\U0001faff\u2600-\u27bf]',' ',s or '').split())[:220]
 def fun(html):
@@ -30,8 +41,12 @@ def fun(html):
         price=card.select_one('.tc-price')
         if not (match and desc and price):continue
         text=price.get_text('',strip=True).replace('\xa0','').replace(' ','').replace(',','.')
-        val=re.search(r'(\d+(?:\.\d+)?)₽',text)
-        if val:yield [match[1],clean(desc.get_text(' ',strip=True)),float(val[1]),clean(seller.get_text()) if seller else '']
+        val=re.search(r'\d+(?:\.\d+)?',text)
+        if not val:continue
+        currency=next((code for symbol,code in [('₽','RUB'),('$','USD'),('€','EUR'),('USD','USD'),('EUR','EUR')] if symbol in text),None)
+        if currency not in FX:continue
+        amount=float(val[0])
+        yield [match[1],clean(desc.get_text(' ',strip=True)),round(amount*FX[currency],2),clean(seller.get_text()) if seller else '', '' if currency=='RUB' else f'{amount:g} {currency}']
 def gg(html):
     for script in BeautifulSoup(html,'html.parser').select('script'):
         s=script.string or ''
@@ -56,6 +71,9 @@ def collect():
         params=dict(productName=query,ownerId='plati',currency='RUB',page=1,count=100,sortBy='popular',lang='ru-RU',fuzzy='false',getProductsRecursive='true')
         yield 'p'+str(i),'p','','https://api.digiseller.com/api/cataloguer/front/products?'+urlencode(params),pl
 def main():
+    FX.update(rates())
+    FX['RUB']=1
+    print('Exchange rates',FX.get('USD'),FX.get('EUR'))
     db=json.loads(OUT.read_text(encoding='utf8')) if OUT.exists() else {}
     ok=0
     for k,market,cat,url,parse in collect():
@@ -75,7 +93,10 @@ def main():
             for row in sorted(parse(html),key=lambda x:x[2]):
                 if not row[1] or not 0<row[2]<10000000:continue
                 rows.setdefault((row[1].casefold(),row[3]),row)
-            if not rows:raise ValueError('no RUB offers')
+            if not rows:
+                page=BeautifulSoup(html,'html.parser')
+                unit=page.select_one('.tc-price .unit')
+                raise ValueError(f'No offers, currency {unit.get_text(strip=True) if unit else "unavailable"}')
             # Keep cheap offers and samples across the range to include longer plans.
             allrows=list(rows.values())
             result=allrows if len(rows)<=180 else allrows[:110]+[allrows[110+i*(len(rows)-110)//70] for i in range(70)]
