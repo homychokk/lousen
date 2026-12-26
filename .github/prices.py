@@ -27,9 +27,24 @@ CATS={
  'fungta':(1001,'GTA 5 Ключи'),'funx':(3559,'ChatGPT Подписка'),
  'funfort':(928,'Fortnite В-баксы'),'funste':(1086,'Steam Пополнение'),
  'funbs':(967,'Brawl Stars Гемы'),'funpass': (3126,'Brawl Stars Brawl Pass'),
- 'funpack':(1331,'Roblox Robux Донат'),'funmc':(1016,'Minecraft Minecoins')
+ 'funpack':(1331,'Roblox Robux Донат'),'funmc':(1016,'Minecraft Minecoins'),
+ 'youtube':(1287,'YouTube Premium'),'netflix':(1319,'Netflix Подписка'),
+ 'gemini':(3401,'Gemini Подписка'),'claude':(3173,'Claude Подписка'),
+ 'midjourney':(1532,'Midjourney Подписка'),'adobe':(3021,'Adobe Подписка'),
+ 'capcut':(3399,'CapCut Подписка'),'canva':(3400,'Canva Подписка'),
+ 'playcards':(4381,'Google Play Подарочные карты'),'pswallet':(935,'PlayStation Пополнение'),
+ 'xwallet':(939,'Xbox Пополнение'),'valorant':(1058,'Valorant Points'),
+ 'genshin':(1000,'Genshin Impact Кристаллы'),'mlbb':(948,'Mobile Legends Алмазы'),
+ 'pubg':(1013,'PUBG Mobile UC'),'freefire':(998,'Free Fire Алмазы'),
+ 'clash':(973,'Clash Royale Гемы'),'clans':(972,'Clash of Clans Гемы'),
+ 'csprime':(1907,'Counter-Strike 2 Prime'),'spotifycards':(1521,'Spotify Подарочные карты')
 }
 QUERIES=['Minecraft','Discord Nitro','Telegram Premium','Roblox','Xbox Game Pass','PlayStation Plus','Steam','GTA 5','ChatGPT Plus','Fortnite','Telegram Stars','Spotify Premium','Brawl Stars','Minecraft Java Bedrock','Roblox Gift Card']
+QUERIES.extend(['YouTube Premium','Netflix','Claude Pro','Google Gemini','Midjourney',
+                'CapCut Pro','Canva Pro','Adobe Creative Cloud','Google Play Gift Card',
+                'Apple Gift Card','PUBG Mobile UC','Genshin Impact','Valorant Points',
+                'Mobile Legends','Clash Royale','Free Fire','Terraria','Cyberpunk 2077',
+                'Red Dead Redemption 2','Elden Ring','Stardew Valley'])
 GGCATS={'gcat':''}
 def clean(s):
     return ' '.join(re.sub(r'[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufe0f\U0001f000-\U0001faff\u2600-\u27bf]',' ',s or '').split())[:220]
